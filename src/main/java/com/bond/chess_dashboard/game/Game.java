@@ -85,6 +85,9 @@ class Game {
     @Column(name = "time_class", nullable = false, length = 20)
     private TimeClass timeClass = TimeClass.UNKNOWN;
 
+    @Column(name = "fingerprint", length = 64)
+    private String fingerprint;
+
     protected Game() {
 
     }
@@ -173,6 +176,10 @@ class Game {
         return timeClass;
     }
 
+    public String getFingerprint() {
+        return fingerprint;
+    }
+
     void applyMetadata(ParsedGame parsedGame) {
         this.playedAt = parsedGame.playedAt();
         this.opponentName = studentColor == Color.WHITE
@@ -186,6 +193,7 @@ class Game {
         this.moveCount = parsedGame.moveCount();
         this.platform = parsedGame.platform();
         this.timeClass = parsedGame.timeClass();
+        this.fingerprint = parsedGame.fingerprint();
     }
 
     @PreUpdate
