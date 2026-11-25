@@ -14,5 +14,6 @@ public record ParsedGame(
     int moveCount,
     String pgn,
     Platform platform,
-    TimeClass timeClass
+    TimeClass timeClass,
+    String fingerprint
 ) {}

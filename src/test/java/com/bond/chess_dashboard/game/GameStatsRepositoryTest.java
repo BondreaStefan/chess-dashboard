@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,7 +46,7 @@ class GameStatsRepositoryTest {
         Game game = new Game(studentId, GameSource.MANUAL, "pgn", Color.WHITE, GameResult.WIN);
         game.applyMetadata(new ParsedGame(
                 "1-0", "White", "Black", 1500, 1500, playedAt,
-                null, "180+0", 20, "pgn", platform, timeClass));
+                null, "180+0", 20, "pgn", platform, timeClass, UUID.randomUUID().toString()));
         return game;
     }
 
@@ -55,7 +56,7 @@ class GameStatsRepositoryTest {
         Game game = new Game(studentId, GameSource.MANUAL, "pgn", color, GameResult.WIN);
         game.applyMetadata(new ParsedGame(
                 "1-0", "White", "Black", whiteElo, blackElo, playedAt,
-                null, "180+0", 20, "pgn", platform, timeClass));
+                null, "180+0", 20, "pgn", platform, timeClass, UUID.randomUUID().toString()));
         return game;
     }
 
