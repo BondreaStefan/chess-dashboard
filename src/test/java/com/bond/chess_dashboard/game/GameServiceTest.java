@@ -1,10 +1,13 @@
 package com.bond.chess_dashboard.game;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -20,6 +23,7 @@ import org.springframework.data.domain.Pageable;
 
 import com.bond.chess_dashboard.auth.dto.AuthenticatedCoach;
 import com.bond.chess_dashboard.coach.Role;
+import com.bond.chess_dashboard.common.exception.DuplicateResourceException;
 import com.bond.chess_dashboard.common.exception.InvalidPgnException;
 import com.bond.chess_dashboard.common.exception.ResourceNotFoundException;
 import com.bond.chess_dashboard.game.dto.CreateGameRequest;
@@ -35,16 +39,51 @@ class GameServiceTest {
     private static final AuthenticatedCoach COACH = new AuthenticatedCoach(1L, "coach@example.com", Role.COACH);
 
     private static final String LICHESS_PGN = """
-        [Event "rated blitz game"]
-        [Site "https://lichess.org/z5wCkUFp"]
-        [Date "2026.08.31"]
-        [White "VipStef"]
-        [Black "MsAs"]
-        [Result "1-0"]
+            [Event "rated blitz game"]
+            [Site "https://lichess.org/z5wCkUFp"]
+            [Date "2026.08.31"]
+            [White "VipStef"]
+            [Black "MsAs"]
+            [Result "1-0"]
 
-        1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5 1-0
-        """;
-    
+            1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5 1-0
+            """;
+
+    private static final String GAME_AS_WHITE = """
+            [Event "Live Chess"]
+            [Date "2026.11.01"]
+            [White "S-Bondrea"]
+            [Black "Opponent"]
+            [Result "1-0"]
+
+            1. e4 e5 1-0
+            """;
+
+    private static final String GAME_AS_BLACK = """
+            [Event "Live Chess"]
+            [Date "2026.11.02"]
+            [White "Opponent"]
+            [Black "S-Bondrea"]
+            [Result "0-1"]
+
+            1. d4 d5 0-1
+            """;
+
+    private static final String GAME_WITHOUT_STUDENT = """
+            [Event "Live Chess"]
+            [Date "2026.11.03"]
+            [White "PlayerA"]
+            [Black "PlayerB"]
+            [Result "1/2-1/2"]
+
+            1. c4 c5 1/2-1/2
+            """;
+
+    private static StudentResponse chessComStudent() {
+        return new StudentResponse(1L, "Andrei", "Ionescu", "andrei@example.com",
+                null, null, "S-Bondrea", null, null);
+    }
+
     @Mock
     private GameRepository gameRepository;
 
@@ -57,17 +96,17 @@ class GameServiceTest {
     @Test
     void deducesColorFromChessComUsername() {
         String pgn = """
-            [Event "Live Chess"]
-            [Site "Chess.com"]
-            [Date "2026.08.30"]
-            [White "S-Bondrea"]
-            [Black "Rookin-Good"]
-            [Result "1-0"]
+                [Event "Live Chess"]
+                [Site "Chess.com"]
+                [Date "2026.08.30"]
+                [White "S-Bondrea"]
+                [Black "Rookin-Good"]
+                [Result "1-0"]
 
-            1. e4 c5 2. d4 cxd4 1-0
-            """;
+                1. e4 c5 2. d4 cxd4 1-0
+                """;
         StudentResponse student = new StudentResponse(1L, "Andrei", "Ionescu",
-        "andrei@example.com" , null, null, "S-Bondrea", null, null);
+                "andrei@example.com", null, null, "S-Bondrea", null, null);
 
         CreateGameRequest request = new CreateGameRequest(1L, pgn, null);
 
@@ -84,7 +123,7 @@ class GameServiceTest {
     @Test
     void deducesColorFromLichessUsername() {
         StudentResponse student = new StudentResponse(1L, "Andrei", "Ionescu",
-        "andrei@example.com" , null, null, "MsAs", null, null);
+                "andrei@example.com", null, null, "MsAs", null, null);
 
         CreateGameRequest request = new CreateGameRequest(1L, LICHESS_PGN, null);
 
@@ -101,7 +140,7 @@ class GameServiceTest {
     @Test
     void usesRequestedColorWhenProvided() {
         StudentResponse student = new StudentResponse(1L, "Andrei", "Ionescu",
-        "andrei@example.com" , null, null, "MsAs", null, null);
+                "andrei@example.com", null, null, "MsAs", null, null);
 
         CreateGameRequest request = new CreateGameRequest(1L, LICHESS_PGN, Color.WHITE);
 
@@ -118,7 +157,7 @@ class GameServiceTest {
     @Test
     void throwsWhenStudentNotInGame() {
         StudentResponse student = new StudentResponse(1L, "Andrei", "Ionescu",
-        "andrei@example.com" , null, null, "differentUsername", null, null);
+                "andrei@example.com", null, null, "differentUsername", null, null);
 
         CreateGameRequest request = new CreateGameRequest(1L, LICHESS_PGN, null);
 
@@ -127,7 +166,7 @@ class GameServiceTest {
         assertThatThrownBy(() -> gameService.createGame(request, COACH))
                 .isInstanceOf(InvalidPgnException.class)
                 .hasMessageContaining("Cannot determine student's color");
-        
+
         verify(gameRepository, never()).save(any());
     }
 
@@ -136,10 +175,10 @@ class GameServiceTest {
         CreateGameRequest request = new CreateGameRequest(1L, "orice", null);
 
         when(studentService.getStudentById(1L, COACH))
-            .thenThrow(new ResourceNotFoundException("Student", 1L));
+                .thenThrow(new ResourceNotFoundException("Student", 1L));
 
         assertThatThrownBy(() -> gameService.createGame(request, COACH))
-            .isInstanceOf(ResourceNotFoundException.class);
+                .isInstanceOf(ResourceNotFoundException.class);
 
         verify(gameRepository, never()).save(any());
     }
@@ -150,7 +189,7 @@ class GameServiceTest {
                 .thenThrow(new ResourceNotFoundException("Student", 999L));
 
         assertThatThrownBy(() -> gameService.getGamesByStudentId(999L, Pageable.unpaged(), COACH))
-            .isInstanceOf(ResourceNotFoundException.class);
+                .isInstanceOf(ResourceNotFoundException.class);
 
         verify(gameRepository, never()).findByStudentId(any(), any());
     }
@@ -158,31 +197,31 @@ class GameServiceTest {
     @Test
     void importsOnlyGamesWhereStudentPlayed() {
         String pgn = """
-            [Event "One"]
-            [White "S-Bondrea"]
-            [Black "Opponent"]
-            [Result "1-0"]
+                [Event "One"]
+                [White "S-Bondrea"]
+                [Black "Opponent"]
+                [Result "1-0"]
 
-            1. e4 e5 1-0
+                1. e4 e5 1-0
 
-            [Event "Two"]
-            [White "PlayerA"]
-            [Black "PlayerB"]
-            [Result "0-1"]
+                [Event "Two"]
+                [White "PlayerA"]
+                [Black "PlayerB"]
+                [Result "0-1"]
 
-            1. d4 d5 0-1
+                1. d4 d5 0-1
 
-            [Event "Three"]
-            [White "Opponent"]
-            [Black "S-Bondrea"]
-            [Result "1-0"]
+                [Event "Three"]
+                [White "Opponent"]
+                [Black "S-Bondrea"]
+                [Result "1-0"]
 
-            1. c4 c5 1-0
-            """;
+                1. c4 c5 1-0
+                """;
 
         StudentResponse student = new StudentResponse(
-            1L, "Andrei", "Ionescu", "andrei@example.com",
-            null, null, "S-Bondrea", null, null);
+                1L, "Andrei", "Ionescu", "andrei@example.com",
+                null, null, "S-Bondrea", null, null);
 
         ImportGamesRequest request = new ImportGamesRequest(1L, pgn);
 
@@ -198,9 +237,9 @@ class GameServiceTest {
 
         List<Game> saved = captor.getValue();
         assertThat(saved).extracting(Game::getStudentColor)
-            .containsExactly(Color.WHITE, Color.BLACK);
+                .containsExactly(Color.WHITE, Color.BLACK);
         assertThat(saved).extracting(Game::getStudentResult)
-            .containsExactly(GameResult.WIN, GameResult.LOSS);
+                .containsExactly(GameResult.WIN, GameResult.LOSS);
     }
 
     @Test
@@ -213,4 +252,73 @@ class GameServiceTest {
         assertThatThrownBy(() -> gameService.getGameById(5L, COACH))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
+
+    @Test
+    void importSkipsGamesAlreadyStoredForStudent() {
+        String existingFingerprint = PgnParser.parse(GAME_AS_WHITE).fingerprint();
+
+        when(studentService.getStudentById(1L, COACH)).thenReturn(chessComStudent());
+        when(gameRepository.findExistingFingerprints(eq(1L), anyCollection()))
+                .thenReturn(Set.of(existingFingerprint));
+
+        ImportGamesResponse response = gameService.importGames(
+                new ImportGamesRequest(1L, GAME_AS_WHITE + "\n" + GAME_AS_BLACK), COACH);
+
+        assertThat(response.imported()).isEqualTo(1);
+        assertThat(response.duplicates()).isEqualTo(1);
+
+        ArgumentCaptor<List<Game>> captor = ArgumentCaptor.captor();
+        verify(gameRepository).saveAll(captor.capture());
+        assertThat(captor.getValue())
+                .extracting(Game::getStudentColor)
+                .containsExactly(Color.BLACK);
+    }
+
+    @Test
+    void importCountsGameRepeatedInFileAsDuplicate() {
+        when(studentService.getStudentById(1L, COACH)).thenReturn(chessComStudent());
+
+        ImportGamesResponse response = gameService.importGames(
+                new ImportGamesRequest(1L, GAME_AS_WHITE + "\n" + GAME_AS_WHITE), COACH);
+
+        assertThat(response.imported()).isEqualTo(1);
+        assertThat(response.duplicates()).isEqualTo(1);
+
+        ArgumentCaptor<List<Game>> captor = ArgumentCaptor.captor();
+        verify(gameRepository).saveAll(captor.capture());
+        assertThat(captor.getValue()).hasSize(1);
+    }
+
+    @Test
+    void importReportsImportedSkippedAndDuplicatesTogether() {
+        String existingFingerprint = PgnParser.parse(GAME_AS_BLACK).fingerprint();
+
+        when(studentService.getStudentById(1L, COACH)).thenReturn(chessComStudent());
+        when(gameRepository.findExistingFingerprints(eq(1L), anyCollection()))
+                .thenReturn(Set.of(existingFingerprint));
+
+        ImportGamesResponse response = gameService.importGames(
+                new ImportGamesRequest(1L, GAME_AS_WHITE + "\n" + GAME_AS_BLACK + "\n" + GAME_WITHOUT_STUDENT),
+                COACH);
+
+        assertThat(response.imported()).isEqualTo(1);
+        assertThat(response.skipped()).isEqualTo(1);
+        assertThat(response.duplicates()).isEqualTo(1);
+    }
+
+    @Test
+    void rejectsSingleGameAlreadyImported() {
+        String fingerprint = PgnParser.parse(GAME_AS_WHITE).fingerprint();
+
+        when(studentService.getStudentById(1L, COACH)).thenReturn(chessComStudent());
+        when(gameRepository.existsByStudentIdAndFingerprint(1L, fingerprint)).thenReturn(true);
+
+        assertThatThrownBy(() -> gameService.createGame(
+                new CreateGameRequest(1L, GAME_AS_WHITE, null), COACH))
+                .isInstanceOf(DuplicateResourceException.class)
+                .hasMessageContaining("already imported");
+
+        verify(gameRepository, never()).save(any());
+    }
+
 }
