@@ -60,7 +60,8 @@ export default function ImportGames({ studentId }) {
       {mutation.isSuccess && (
         <p>
           Imported {mutation.data.imported} {mutation.data.imported === 1 ? 'game' : 'games'}
-          {mutation.data.skipped > 0 && `, skipped ${mutation.data.skipped}`}.
+          {mutation.data.duplicates > 0 && `, ${mutation.data.duplicates} already imported`}
+          {mutation.data.skipped > 0 && `, skipped ${mutation.data.skipped} not played by this student`}.
         </p>
       )}
 
