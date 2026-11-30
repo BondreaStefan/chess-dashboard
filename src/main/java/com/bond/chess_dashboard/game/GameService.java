@@ -5,10 +5,13 @@ import org.springframework.data.domain.Pageable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 
 import org.springframework.data.domain.Page;
 
 import com.bond.chess_dashboard.auth.dto.AuthenticatedCoach;
+import com.bond.chess_dashboard.common.exception.DuplicateResourceException;
 import com.bond.chess_dashboard.common.exception.InvalidPgnException;
 import com.bond.chess_dashboard.common.exception.ResourceNotFoundException;
 import com.bond.chess_dashboard.game.dto.CreateGameRequest;
@@ -23,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class GameService {
-    
+
     private final GameRepository gameRepository;
     private final StudentService studentService;
 
@@ -34,14 +37,14 @@ public class GameService {
 
     @Transactional
     public GameDetailResponse createGame(CreateGameRequest request, AuthenticatedCoach coach) {
-       
+
         StudentResponse student = studentService.getStudentById(request.studentId(), coach);
 
         ParsedGame parsed = PgnParser.parse(request.pgn());
 
         Color color = matchColor(parsed, student);
 
-        if(color == null && request.studentColor() == null) {
+        if (color == null && request.studentColor() == null) {
             throw new InvalidPgnException("Cannot determine student's color; specify studentColor explicitly");
         }
 
@@ -52,6 +55,10 @@ public class GameService {
         Game game = new Game(request.studentId(), GameSource.MANUAL, parsed.pgn(), color, result);
         game.applyMetadata(parsed);
 
+        if (gameRepository.existsByStudentIdAndFingerprint(student.id(), game.getFingerprint())) {
+            throw new DuplicateResourceException("Game already imported for this student");
+        }
+
         return GameMapper.toDetailResponse(gameRepository.save(game));
     }
 
@@ -60,7 +67,7 @@ public class GameService {
         StudentResponse student = studentService.getStudentById(request.studentId(), coach);
 
         List<ParsedGame> parsedGames = PgnParser.parseAll(request.pgn());
-        List<Game> toSave = new ArrayList<>();
+        List<Game> candidates = new ArrayList<>();
         int skippedCount = 0;
 
         for (ParsedGame parsed : parsedGames) {
@@ -73,24 +80,41 @@ public class GameService {
             GameResult result = GameResult.from(parsed.result(), color);
             Game game = new Game(request.studentId(), GameSource.MANUAL, parsed.pgn(), color, result);
             game.applyMetadata(parsed);
-            toSave.add(game);
+            candidates.add(game);
+        }
+
+        Set<String> seen = new HashSet<>(candidates.isEmpty()
+                ? Set.of()
+                : gameRepository.findExistingFingerprints(
+                        student.id(),
+                        candidates.stream().map(Game::getFingerprint).toList()));
+
+        List<Game> toSave = new ArrayList<>();
+        int duplicates = 0;
+
+        for (Game game : candidates) {
+            if (seen.add(game.getFingerprint())) {
+                toSave.add(game);
+            } else {
+                duplicates++;
+            }
         }
 
         gameRepository.saveAll(toSave);
-        return new ImportGamesResponse(toSave.size(), skippedCount);
+        return new ImportGamesResponse(toSave.size(), skippedCount, duplicates);
     }
 
     @Transactional(readOnly = true)
     public GameDetailResponse getGameById(Long id, AuthenticatedCoach coach) {
         Game game = findGameById(id);
-        studentService.getStudentById(game.getStudentId(), coach);   // throws 404 if student doesn't belong to coach 
+        studentService.getStudentById(game.getStudentId(), coach); // throws 404 if student doesn't belong to coach
         return GameMapper.toDetailResponse(game);
     }
 
     @Transactional
     public void deleteGame(Long id, AuthenticatedCoach coach) {
         Game game = findGameById(id);
-        studentService.getStudentById(game.getStudentId(), coach);   // throws 404 if student doesn't belong to coach 
+        studentService.getStudentById(game.getStudentId(), coach); // throws 404 if student doesn't belong to coach
         gameRepository.delete(game);
     }
 
@@ -107,10 +131,12 @@ public class GameService {
     }
 
     private Color matchColor(ParsedGame parsed, StudentResponse student) {
-        if (matches(parsed.whiteName(), student.lichessUsername()) || matches(parsed.whiteName(), student.chessComUsername())) {
+        if (matches(parsed.whiteName(), student.lichessUsername())
+                || matches(parsed.whiteName(), student.chessComUsername())) {
             return Color.WHITE;
         }
-        if (matches(parsed.blackName(), student.lichessUsername()) || matches(parsed.blackName(), student.chessComUsername())) {
+        if (matches(parsed.blackName(), student.lichessUsername())
+                || matches(parsed.blackName(), student.chessComUsername())) {
             return Color.BLACK;
         }
         return null;

@@ -6,5 +6,9 @@ public class DuplicateResourceException extends RuntimeException {
         
         super("%s with %s %s already exists".formatted(resourceType, field, value));
     }
+
+    public DuplicateResourceException(String message) {
+        super(message);
+    }
     
 }

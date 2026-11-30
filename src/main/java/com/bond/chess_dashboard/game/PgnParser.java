@@ -5,12 +5,16 @@ import com.bond.chess_dashboard.common.exception.InvalidPgnException;
 import com.github.bhlangonijr.chesslib.game.Game;
 import com.github.bhlangonijr.chesslib.game.TimeControl;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -81,8 +85,12 @@ class PgnParser {
 
         TimeClass timeClass = TimeClass.from(timeControl, platform);
 
+        String moves = game.getHalfMoves().toString();
+
+        String fingerprint = fingerprint(whiteName, blackName, playedAt, moves);
+
         return new ParsedGame(result, whiteName, blackName, whiteElo, blackElo,
-                playedAt, ecoCode, timeControl, moveCount, pgn, platform, timeClass);
+                playedAt, ecoCode, timeControl, moveCount, pgn, platform, timeClass, fingerprint);
     }
 
     private static OffsetDateTime parsePlayedAt(Game game) {
@@ -163,5 +171,24 @@ class PgnParser {
 
     private static boolean containsIgnoreCase(String value, String fragment) {
         return value != null && value.toLowerCase(Locale.ROOT).contains(fragment);
+    }
+
+    private static String fingerprint(String white, String black, OffsetDateTime playedAt, String moves) {
+        String canonical = String.join("|",
+            normalize(white),
+            normalize(black),
+            playedAt != null ? playedAt.toLocalDate().toString() : "",
+            moves);
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256")
+                    .digest(canonical.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch(NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 not available", e);
+        }
+    }
+
+    private static String normalize(String name) {
+        return name == null ? "" : name.trim().toLowerCase(Locale.ROOT);
     }
 }
