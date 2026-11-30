@@ -174,6 +174,11 @@ For single uploads, the colour can be given explicitly. For batch imports, games
 **Secrets fail fast.**
 `JWT_SECRET` and `DB_PASSWORD` have no defaults: if they are missing, the application refuses to start instead of running with a weak key.
 
+**Duplicates are detected by content, not by platform id.**
+Chess.com bulk exports carry no game link, and the same game exported in two formats can carry
+different start or end times. A fingerprint of players, date and moves identifies a game consistently
+across all sources, including over-the-board games with no id at all.
+
 ---
 
 ## Known limitations
