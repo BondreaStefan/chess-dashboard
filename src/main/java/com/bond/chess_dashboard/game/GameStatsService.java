@@ -4,12 +4,15 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.time.Duration;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bond.chess_dashboard.auth.dto.AuthenticatedCoach;
 import com.bond.chess_dashboard.game.dto.PlatformBreakdown;
+import com.bond.chess_dashboard.game.dto.RatingCategoryResponse;
 import com.bond.chess_dashboard.game.dto.RatingPoint;
 import com.bond.chess_dashboard.game.dto.StudentActivity;
 import com.bond.chess_dashboard.game.dto.StudentStatsResponse;
@@ -18,6 +21,8 @@ import com.bond.chess_dashboard.student.dto.StudentResponse;
 
 @Service
 public class GameStatsService {
+
+    private static final Duration CATEGORY_HISTORY_WINDOW = Duration.ofDays(183);
 
     private final GameStatsRepository gameStatsRepository;
     private final StudentService studentService;
@@ -86,6 +91,38 @@ public class GameStatsService {
                 .stream()
                 .map(p -> new RatingPoint(p.getPlayedAt(), p.getRating()))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<RatingCategoryResponse> getRatingCategories(Long studentId, AuthenticatedCoach coach) {
+        studentService.getStudentById(studentId, coach);
+
+        return gameStatsRepository.findRatingCategories(studentId).stream()
+                .map(category -> toRatingCategory(studentId, category))
+                .flatMap(Optional::stream)
+                .toList();
+    }
+
+    private Optional<RatingCategoryResponse> toRatingCategory(Long studentId, RatingCategoryProjection category) {
+        if (category.getLastPlayedAt() == null) {
+            return Optional.empty();
+        }
+
+        Instant since = category.getLastPlayedAt().minus(CATEGORY_HISTORY_WINDOW);
+        List<RatingPoint> history = getRatingHistory(
+                studentId, category.getPlatform(), category.getTimeClass(), since);
+
+        if (history.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(new RatingCategoryResponse(
+                category.getPlatform(),
+                category.getTimeClass(),
+                history.getLast().rating(),
+                category.getGames(),
+                category.getLastPlayedAt(),
+                history));
     }
 
     private static OffsetDateTime toOffset(Instant instant) {
