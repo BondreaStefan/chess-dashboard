@@ -75,4 +75,19 @@ interface GameStatsRepository extends JpaRepository<Game, Long> {
       @Param("timeClass") String timeClass,
       @Param("since") OffsetDateTime since);
 
+  @Query(value = """
+      SELECT
+        platform       AS "platform",
+        time_class     AS "timeClass",
+        COUNT(*)       AS "games",
+        MAX(played_at) AS "lastPlayedAt"
+      FROM game
+      WHERE student_id = :studentId
+        AND platform <> 'OTHER'
+        AND time_class <> 'UNKNOWN'
+      GROUP BY platform, time_class
+      ORDER BY MAX(played_at) DESC NULLS LAST
+      """, nativeQuery = true)
+  List<RatingCategoryProjection> findRatingCategories(@Param("studentId") Long studentId);
+
 }
