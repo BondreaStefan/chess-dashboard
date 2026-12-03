@@ -23,7 +23,7 @@ class PgnParser {
 
     private static final DateTimeFormatter PGN_DATE = DateTimeFormatter.ofPattern("yyyy.MM.dd");
     private static final DateTimeFormatter PGN_TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
-    private static final int MAX_GAMES_PER_IMPORT = 100;
+    private static final int MAX_GAMES_PER_IMPORT = 1000;
 
     static ParsedGame parse(String pgn) {
         List<Game> games = load(pgn);
@@ -46,7 +46,9 @@ class PgnParser {
         }
 
         if (games.size() > MAX_GAMES_PER_IMPORT) {
-            throw new InvalidPgnException("PGN contains too many games; maximum is " + MAX_GAMES_PER_IMPORT);
+            throw new InvalidPgnException(
+                    "PGN contains too many games (maximum " + MAX_GAMES_PER_IMPORT + "). "
+                            + "Export a shorter date range.");
         }
 
         return games.stream().map(PgnParser::extract).toList();
@@ -175,15 +177,15 @@ class PgnParser {
 
     private static String fingerprint(String white, String black, OffsetDateTime playedAt, String moves) {
         String canonical = String.join("|",
-            normalize(white),
-            normalize(black),
-            playedAt != null ? playedAt.toLocalDate().toString() : "",
-            moves);
+                normalize(white),
+                normalize(black),
+                playedAt != null ? playedAt.toLocalDate().toString() : "",
+                moves);
         try {
             byte[] hash = MessageDigest.getInstance("SHA-256")
                     .digest(canonical.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(hash);
-        } catch(NoSuchAlgorithmException e) {
+        } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 not available", e);
         }
     }
