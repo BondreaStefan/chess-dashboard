@@ -186,6 +186,8 @@ across all sources, including over-the-board games with no id at all.
 - **PGN is normalised on import.** Stored PGN is re-serialised by chesslib: tag order may change, and the `Termination` tag is not preserved.
 - **Chess.com exports have no ECO codes**, so opening statistics are not yet available for those games.
 - **A batch import is all-or-nothing on parse errors.** One malformed game rejects the whole file, because chesslib parses the input as a unit.
+- **Imports are limited to 1000 games and 10 MB per file.** Larger histories can be exported in date ranges.
+- **Non-standard variants are not supported.** One such game makes the whole file fail; exclude variants when exporting.
 - **Student emails are globally unique**, so the same student cannot belong to two coaches.
 - **Tokens are stored in `localStorage`**, a common trade-off for an MVP; an `HttpOnly` cookie would be more resistant to XSS.
 - **No token refresh.** Tokens expire after one hour and the user logs in again.
