@@ -6,6 +6,7 @@ import StudentStats from "./StudentStats"
 import ProfileHeader from "./ProfileHeader"
 import GamesList from "./GamesList"
 import ImportGames from "./ImportGames"
+import RatingCards from "./RatingCards"
 
 export default function StudentDetailPage() {
 
@@ -36,6 +37,7 @@ export default function StudentDetailPage() {
       <Link to="/students">← All students</Link>
       <ProfileHeader student={data} />
       <StudentStats studentId={studentId} />
+      <RatingCards studentId={studentId} />
       <ImportGames studentId={studentId} />
       <GamesList studentId={studentId} />
     </div>
