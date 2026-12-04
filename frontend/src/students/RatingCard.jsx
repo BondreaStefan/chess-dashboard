@@ -7,6 +7,7 @@ const STALE_AFTER_MS = 183 * 24 * 60 * 60 * 1000
 export default function RatingCard({ category }) {
   const { platform, timeClass, current, games, lastPlayedAt, history } = category
 
+  // eslint-disable-next-line react-hooks/purity -- staleness only needs day-level accuracy
   const isStale = Date.now() - new Date(lastPlayedAt).getTime() > STALE_AFTER_MS
 
   return (
