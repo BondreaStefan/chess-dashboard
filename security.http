@@ -181,3 +181,7 @@ Content-Type: text/plain
 ### Dashboard
 GET http://localhost:8080/api/v1/dashboard
 Authorization: Bearer {{loginA.response.body.token}}
+
+### Rating categories
+GET http://localhost:8080/api/v1/stats/ratings?studentId=1
+Authorization: Bearer {{loginA.response.body.token}}

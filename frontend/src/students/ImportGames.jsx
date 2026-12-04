@@ -18,6 +18,7 @@ export default function ImportGames({ studentId }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['games', studentId] })
       queryClient.invalidateQueries({ queryKey: ['stats', studentId] })
+      queryClient.invalidateQueries({ queryKey: ['ratings', studentId] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
   })

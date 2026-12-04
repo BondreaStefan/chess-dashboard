@@ -1,23 +1,10 @@
 import { Link } from 'react-router'
 
-import RatingChart from './RatingChart.jsx'
+import RatingChart from '../components/RatingChart'
+import { ACTIVITY_LABELS, PLATFORM_LABELS, TIME_CLASS_LABELS } from '../labels'
 
 export default function StudentRow({ student }) {
   const { firstName, lastName, gamesLast14Days, activityLevel, lastPlayedAt, rating } = student
-
-  const ACTIVITY_LABELS = {
-    INACTIVE: 'Inactive',
-    LOW: 'Low',
-    ACTIVE: 'Active',
-    VERY_ACTIVE: 'Very active',
-  }
-
-  const PLATFORM_LABELS = { LICHESS: 'Lichess', CHESS_COM: 'Chess.com' }
-
-  const TIME_CLASS_LABELS = {
-    ULTRA_BULLET: 'UltraBullet', BULLET: 'Bullet', BLITZ: 'Blitz',
-    RAPID: 'Rapid', CLASSICAL: 'Classical', CORRESPONDENCE: 'Daily',
-  }
 
   return (
     <tr>
