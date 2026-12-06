@@ -27,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class GameService {
 
+    static final int MAX_GAMES_PER_IMPORT = 1000;
+
     private final GameRepository gameRepository;
     private final StudentService studentService;
 
@@ -52,7 +54,7 @@ public class GameService {
 
         GameResult result = GameResult.from(parsed.result(), color);
 
-        Game game = new Game(request.studentId(), GameSource.MANUAL, parsed.pgn(), color, result);
+        Game game = new Game(student.id(), GameSource.MANUAL, parsed.pgn(), color, result);
         game.applyMetadata(parsed);
 
         if (gameRepository.existsByStudentIdAndFingerprint(student.id(), game.getFingerprint())) {
@@ -66,11 +68,27 @@ public class GameService {
     public ImportGamesResponse importGames(ImportGamesRequest request, AuthenticatedCoach coach) {
         StudentResponse student = studentService.getStudentById(request.studentId(), coach);
 
-        List<ParsedGame> parsedGames = PgnParser.parseAll(request.pgn());
+        List<ParsedGame> games = PgnParser.parseAll(request.pgn());
+
+        if (games.size() > MAX_GAMES_PER_IMPORT) {
+            throw new InvalidPgnException(
+                    "PGN contains too many games (maximum " + MAX_GAMES_PER_IMPORT + "). "
+                            + "Export a shorter date range.");
+        }
+
+        return importInto(student, games, GameSource.MANUAL);
+    }
+
+    @Transactional
+    public ImportGamesResponse importFromPlatform(StudentResponse student, GameSource source, String pgn) {
+        return importInto(student, PgnParser.parseAll(pgn), source);
+    }
+
+    private ImportGamesResponse importInto(StudentResponse student, List<ParsedGame> games, GameSource source) {
+        
         List<Game> candidates = new ArrayList<>();
         int skippedCount = 0;
-
-        for (ParsedGame parsed : parsedGames) {
+        for (ParsedGame parsed : games) {
             Color color = matchColor(parsed, student);
             if (color == null) {
                 skippedCount++;
@@ -78,7 +96,7 @@ public class GameService {
             }
 
             GameResult result = GameResult.from(parsed.result(), color);
-            Game game = new Game(request.studentId(), GameSource.MANUAL, parsed.pgn(), color, result);
+            Game game = new Game(student.id(), source, parsed.pgn(), color, result);
             game.applyMetadata(parsed);
             candidates.add(game);
         }

@@ -23,7 +23,6 @@ class PgnParser {
 
     private static final DateTimeFormatter PGN_DATE = DateTimeFormatter.ofPattern("yyyy.MM.dd");
     private static final DateTimeFormatter PGN_TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
-    private static final int MAX_GAMES_PER_IMPORT = 1000;
 
     static ParsedGame parse(String pgn) {
         List<Game> games = load(pgn);
@@ -44,13 +43,6 @@ class PgnParser {
         if (games.isEmpty()) {
             throw new InvalidPgnException("No game found in PGN");
         }
-
-        if (games.size() > MAX_GAMES_PER_IMPORT) {
-            throw new InvalidPgnException(
-                    "PGN contains too many games (maximum " + MAX_GAMES_PER_IMPORT + "). "
-                            + "Export a shorter date range.");
-        }
-
         return games.stream().map(PgnParser::extract).toList();
     }
 
