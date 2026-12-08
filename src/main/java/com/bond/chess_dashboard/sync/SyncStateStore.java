@@ -3,11 +3,13 @@ package com.bond.chess_dashboard.sync;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.List;
 
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bond.chess_dashboard.game.Platform;
+import com.bond.chess_dashboard.sync.dto.SyncStatusResponse;
 
 @Component
 class SyncStateStore {
@@ -33,6 +35,14 @@ class SyncStateStore {
             return Optional.empty();
         }
         return Optional.of(new SyncClaim(sync.getId(), previousSyncedAt));
+    }
+
+    @Transactional(readOnly = true)
+    List<SyncStatusResponse> getStatuses(Long studentId) {
+        return repository.findByStudentIdOrderByPlatform(studentId).stream()
+                .map(sync -> new SyncStatusResponse(
+                        sync.getPlatform(), sync.getStatus(), sync.getLastSyncedAt(), sync.getLastError()))
+                .toList();
     }
 
     @Transactional
