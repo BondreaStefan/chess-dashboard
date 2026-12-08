@@ -12,6 +12,17 @@ import com.bond.chess_dashboard.common.exception.InvalidPgnException;
 
 class PgnParserTest {
 
+        private static final String ABORTED_GAME = """
+                        [Event "Live Chess"]
+                        [Site "Chess.com"]
+                        [Date "2026.11.14"]
+                        [White "S-Bondrea"]
+                        [Black "Opponent"]
+                        [Result "1-0"]
+
+                        1-0
+                        """;
+
         private static final String SAMPLE_CHESS_COM_PGN = """
                         [Event "Live Chess"]
                         [Site "Chess.com"]
@@ -417,5 +428,31 @@ class PgnParserTest {
                 assertThat(fingerprint)
                                 .hasSize(64)
                                 .matches("[0-9a-f]{64}");
+        }
+
+        @Test
+        void parseAllSkipsGamesWithoutMoves() {
+                List<ParsedGame> games = PgnParser.parseAll(ABORTED_GAME + "\n" + SAMPLE_CHESS_COM_PGN);
+
+                assertThat(games)
+                                .singleElement()
+                                .satisfies(game -> {
+                                        assertThat(game.blackName()).isEqualTo("Rookin-Good");
+                                        assertThat(game.moveCount()).isEqualTo(27);
+                                });
+        }
+
+        @Test
+        void parseAllReturnsEmptyListWhenEveryGameIsAborted() {
+                List<ParsedGame> games = PgnParser.parseAll(ABORTED_GAME + "\n" + ABORTED_GAME);
+
+                assertThat(games).isEmpty();
+        }
+
+        @Test
+        void parseStillRejectsSingleGameWithoutMoves() {
+                assertThatThrownBy(() -> PgnParser.parse(ABORTED_GAME))
+                                .isInstanceOf(InvalidPgnException.class)
+                                .hasMessageContaining("moves");
         }
 }

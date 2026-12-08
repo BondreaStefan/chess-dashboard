@@ -28,13 +28,15 @@ class SyncStateStore {
                 .orElseGet(() -> repository.saveAndFlush(new PlatformSync(studentId, platform)));
 
         Instant previousSyncedAt = sync.getLastSyncedAt();
+        String lastArchive = sync.getLastArchive();
+        String etag = sync.getEtag();
 
         int claimed = repository.claim(sync.getId(), now, now.minus(STALE_AFTER));
 
         if (claimed == 0) {
             return Optional.empty();
         }
-        return Optional.of(new SyncClaim(sync.getId(), previousSyncedAt));
+        return Optional.of(new SyncClaim(sync.getId(), previousSyncedAt, lastArchive, etag));
     }
 
     @Transactional(readOnly = true)
@@ -55,5 +57,11 @@ class SyncStateStore {
     void fail(Long syncId, String error) {
         PlatformSync sync = repository.findById(syncId).orElseThrow();
         sync.markFailed(error);
+    }
+
+    @Transactional
+    void recordArchive(Long syncId, String month, String etag) {
+        PlatformSync sync = repository.findById(syncId).orElseThrow();
+        sync.recordArchive(month, etag);
     }
 }

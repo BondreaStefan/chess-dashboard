@@ -315,3 +315,13 @@ Authorization: Bearer nu-este-un-token
 ### Me — verifică principalul
 GET http://localhost:8080/api/v1/coaches/me
 Authorization: Bearer {{login.response.body.token}}
+
+### Chess.com month
+# @name ccMonth
+GET https://api.chess.com/pub/player/s-bondrea/games/2026/11
+User-Agent: chess-dashboard
+
+### Same month, with the ETag from the previous response
+GET https://api.chess.com/pub/player/s-bondrea/games/2026/11
+User-Agent: chess-dashboard
+If-None-Match: {{ccMonth.response.headers.ETag}}
