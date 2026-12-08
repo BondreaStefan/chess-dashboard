@@ -29,21 +29,22 @@ class PgnParser {
         if (games.isEmpty()) {
             throw new InvalidPgnException("No game found in PGN");
         }
-
         if (games.size() > 1) {
             throw new InvalidPgnException("PGN contains multiple games; use batch endpoint instead");
         }
         Game game = games.getFirst();
-
+        if (game.getHalfMoves() == null || game.getHalfMoves().isEmpty()) {
+            throw new InvalidPgnException("PGN doesn't contain any moves");
+        }
         return extract(game);
     }
 
     static List<ParsedGame> parseAll(String pgn) {
         List<Game> games = load(pgn);
-        if (games.isEmpty()) {
-            throw new InvalidPgnException("No game found in PGN");
-        }
-        return games.stream().map(PgnParser::extract).toList();
+        return games.stream()
+                .filter(game -> game.getHalfMoves() != null && !game.getHalfMoves().isEmpty())
+                .map(PgnParser::extract)
+                .toList();
     }
 
     private static ParsedGame extract(Game game) {
