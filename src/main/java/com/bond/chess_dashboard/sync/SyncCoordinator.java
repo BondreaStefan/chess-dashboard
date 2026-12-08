@@ -27,5 +27,9 @@ class SyncCoordinator {
             stateStore.tryStart(student.id(), Platform.LICHESS, startedAt)
                     .ifPresent(claim -> syncRunner.runLichessAsync(student, claim, startedAt));
         }
+        if (student.chessComUsername() != null) {
+            stateStore.tryStart(student.id(), Platform.CHESS_COM, startedAt)
+                    .ifPresent(claim -> syncRunner.runChessComAsync(student, claim, startedAt));
+        }
     }
 }

@@ -20,4 +20,9 @@ class SyncRunner {
     void runLichessAsync(StudentResponse student, SyncClaim claim, Instant startedAt) {
         syncService.runLichess(student, claim, startedAt);
     }
+
+    @Async
+    void runChessComAsync(StudentResponse student, SyncClaim claim, Instant startedAt) {
+        syncService.runChessCom(student, claim, startedAt);
+    }
 }
