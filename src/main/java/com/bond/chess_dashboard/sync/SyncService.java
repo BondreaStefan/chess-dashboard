@@ -3,7 +3,6 @@ package com.bond.chess_dashboard.sync;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.Clock;
-import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,36 +38,33 @@ public class SyncService {
         if (student.lichessUsername() == null) {
             return;
         }
-
         Instant startedAt = clock.instant();
-        Optional<SyncClaim> claim = stateStore.tryStart(student.id(), Platform.LICHESS, startedAt);
-        if (claim.isEmpty()) {
-            return;   // already running
-        }
+        stateStore.tryStart(student.id(), Platform.LICHESS, startedAt).ifPresent(claim -> runLichess(student, claim, startedAt));
+    }
 
-        SyncClaim claimed = claim.get();
-
-        Instant since = claimed.previousSyncedAt() == null
+    void runLichess(StudentResponse student, SyncClaim claim, Instant startedAt) {
+        log.info("Running Lichess sync on thread {}", Thread.currentThread().getName());
+        
+        Instant since = claim.previousSyncedAt() == null
                 ? startedAt.minus(INITIAL_HISTORY)
-                : claimed.previousSyncedAt().minus(OVERLAP);
+                : claim.previousSyncedAt().minus(OVERLAP);
 
         try {
             String pgn = lichessClient.fetchGames(student.lichessUsername(), since);
             if (pgn != null && !pgn.isBlank()) {
                 gameService.importFromPlatform(student, GameSource.LICHESS, pgn);
             }
-            stateStore.succeed(claimed.syncId(), startedAt);
+            stateStore.succeed(claim.syncId(), startedAt);
         } catch (RuntimeException e) {
             log.warn("Lichess sync failed for student {}", student.id(), e);
-            stateStore.fail(claimed.syncId(), describe(e));
+            stateStore.fail(claim.syncId(), describe(e));
         }
     }
 
     private String describe(RuntimeException e) {
-        if (e instanceof PlatformAccountNotFoundException || e instanceof InvalidPgnException ) {
+        if (e instanceof PlatformAccountNotFoundException || e instanceof InvalidPgnException) {
             return e.getMessage();
-        }
-        else if (e instanceof HttpClientErrorException.TooManyRequests) {
+        } else if (e instanceof HttpClientErrorException.TooManyRequests) {
             return "Lichess rate limit reached; will retry on the next sync";
         }
         return "Unexpected error while syncing";
