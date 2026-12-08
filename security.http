@@ -185,3 +185,11 @@ Authorization: Bearer {{loginA.response.body.token}}
 ### Rating categories
 GET http://localhost:8080/api/v1/stats/ratings?studentId=1
 Authorization: Bearer {{loginA.response.body.token}}
+
+### Sync now
+POST http://localhost:8080/api/v1/students/1/sync
+Authorization: Bearer {{loginA.response.body.token}}
+
+### Sync status
+GET http://localhost:8080/api/v1/students/1/sync
+Authorization: Bearer {{loginA.response.body.token}}
