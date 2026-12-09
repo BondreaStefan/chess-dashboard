@@ -193,3 +193,43 @@ Authorization: Bearer {{loginA.response.body.token}}
 ### Sync status
 GET http://localhost:8080/api/v1/students/1/sync
 Authorization: Bearer {{loginA.response.body.token}}
+
+### Remove Lichess account from student 1
+PUT http://localhost:8080/api/v1/students/1
+Authorization: Bearer {{loginA.response.body.token}}
+Content-Type: application/json
+
+{
+  "firstName": "Stefan",
+  "lastName": "Bondrea",
+  "lichessUsername": null,
+  "chessComUsername": "S-Bondrea"
+}
+
+### Create student with Lichess account
+# @name newStudent
+POST http://localhost:8080/api/v1/students
+Authorization: Bearer {{loginA.response.body.token}}
+Content-Type: application/json
+
+{
+  "firstName": "Test",
+  "lastName": "Sync",
+  "email": "sync.test@example.com",
+  "lichessUsername": "VipStef"
+}
+
+### Case-only change — should not trigger anything
+PUT http://localhost:8080/api/v1/students/{{newStudent.response.body.id}}
+Authorization: Bearer {{loginA.response.body.token}}
+Content-Type: application/json
+
+{
+  "firstName": "Test",
+  "lastName": "Synced",
+  "lichessUsername": "vipstef"
+}
+
+### Delete test student
+DELETE http://localhost:8080/api/v1/students/{{newStudent.response.body.id}}
+Authorization: Bearer {{loginA.response.body.token}}

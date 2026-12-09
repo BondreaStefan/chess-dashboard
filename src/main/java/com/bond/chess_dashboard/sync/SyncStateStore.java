@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 import com.bond.chess_dashboard.game.Platform;
 import com.bond.chess_dashboard.sync.dto.SyncStatusResponse;
@@ -22,7 +23,7 @@ class SyncStateStore {
         this.repository = repository;
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     Optional<SyncClaim> tryStart(Long studentId, Platform platform, Instant now) {
         PlatformSync sync = repository.findByStudentIdAndPlatform(studentId, platform)
                 .orElseGet(() -> repository.saveAndFlush(new PlatformSync(studentId, platform)));
@@ -63,5 +64,11 @@ class SyncStateStore {
     void recordArchive(Long syncId, String month, String etag) {
         PlatformSync sync = repository.findById(syncId).orElseThrow();
         sync.recordArchive(month, etag);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    void reset(Long studentId, Platform platform) {
+        repository.findByStudentIdAndPlatform(studentId, platform)
+                .ifPresent(repository::delete);
     }
 }
