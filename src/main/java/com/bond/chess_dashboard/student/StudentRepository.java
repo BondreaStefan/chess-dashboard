@@ -16,5 +16,7 @@ interface StudentRepository extends JpaRepository<Student, Long> {
     List<Student> findByCoachId(Long coachId);
     
     Optional<Student> findByIdAndCoachId(Long id, Long coachId);
+
+    List<Student> findByLichessUsernameIsNotNullOrChessComUsernameIsNotNull();
     
 }

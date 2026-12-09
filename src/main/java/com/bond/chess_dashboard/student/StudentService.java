@@ -46,7 +46,8 @@ public class StudentService {
             throw new DuplicateResourceException("Student", "chessComUsername", request.chessComUsername());
         }
 
-        StudentResponse savedStudentResponse = StudentMapper.toResponse(studentRepository.save(StudentMapper.toEntity(request, coach.id())));
+        StudentResponse savedStudentResponse = StudentMapper
+                .toResponse(studentRepository.save(StudentMapper.toEntity(request, coach.id())));
 
         if (savedStudentResponse.lichessUsername() != null || savedStudentResponse.chessComUsername() != null) {
             eventPublisher.publishEvent(new StudentAccountsChanged(savedStudentResponse,
@@ -95,7 +96,7 @@ public class StudentService {
         if (request.chessComUsername() != null && !request.chessComUsername().equals(student.getChessComUsername())
                 && studentRepository.existsByChessComUsername(request.chessComUsername())) {
             throw new DuplicateResourceException("Student", "chessComUsername", request.chessComUsername());
-        }  
+        }
 
         String oldLichess = student.getLichessUsername();
         String oldChessCom = student.getChessComUsername();
@@ -111,7 +112,8 @@ public class StudentService {
         boolean chessComChanged = !sameAccount(oldChessCom, student.getChessComUsername());
 
         if (lichessChanged || chessComChanged) {
-            eventPublisher.publishEvent(new StudentAccountsChanged(updatedStudentResponse, lichessChanged, chessComChanged));
+            eventPublisher
+                    .publishEvent(new StudentAccountsChanged(updatedStudentResponse, lichessChanged, chessComChanged));
         }
 
         return updatedStudentResponse;
@@ -128,6 +130,17 @@ public class StudentService {
 
         student.setCoachId(targetCoachId);
         return StudentMapper.toResponse(student);
+    }
+
+    /**
+     * Returns every student with at least one online account, across all coaches.
+     * No ownership check: intended for background jobs such as the daily sync.
+     */
+    @Transactional(readOnly = true)
+    public List<StudentResponse> getStudentsWithOnlineAccounts() {
+        return studentRepository.findByLichessUsernameIsNotNullOrChessComUsernameIsNotNull().stream()
+                .map(StudentMapper::toResponse)
+                .toList();
     }
 
     private static boolean sameAccount(String before, String after) {
