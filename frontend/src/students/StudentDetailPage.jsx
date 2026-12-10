@@ -7,6 +7,7 @@ import ProfileHeader from "./ProfileHeader"
 import GamesList from "./GamesList"
 import ImportGames from "./ImportGames"
 import RatingCards from "./RatingCards"
+import SyncPanel from "./SyncPanel"
 
 export default function StudentDetailPage() {
 
@@ -36,6 +37,7 @@ export default function StudentDetailPage() {
     <div>
       <Link to="/students">← All students</Link>
       <ProfileHeader student={data} />
+      <SyncPanel student={data} />
       <StudentStats studentId={studentId} />
       <RatingCards studentId={studentId} />
       <ImportGames studentId={studentId} />

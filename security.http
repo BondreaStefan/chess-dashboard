@@ -47,12 +47,28 @@ Authorization: Bearer {{loginA.response.body.token}}
 Content-Type: application/json
 
 {
-  "firstName": "Stefan",
-  "lastName": "Bondrea",
-  "email": "stefan.bondrea@example.com",
-  "chessComUsername": "S-Bondrea",
-  "lichessUsername": "VipStef"
+  "firstName": "Test",
+  "lastName": "Testtt",
+  "email": "test@example.com",
+  "chessComUsername": null,
+  "lichessUsername": null
 }
+### Modifica student
+PUT http://localhost:8080/api/v1/students/{{studentA.response.body.id}}
+Authorization: Bearer {{loginA.response.body.token}}
+Content-Type: application/json
+
+{
+  "firstName": "Test",
+  "lastName": "Testtt",
+  "email": "test@example.com",
+  "chessComUsername": "testalgnemfeekcd",
+  "lichessUsername": "testalgnemfeekcd"
+}
+
+### Delete student
+DELETE http://localhost:8080/api/v1/students/{{studentA.response.body.id}}
+Authorization: Bearer {{loginA.response.body.token}}
 
 ### 3b. B își creează un elev → 201
 # @name studentB
