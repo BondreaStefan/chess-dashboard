@@ -28,11 +28,10 @@ Games arrive automatically from Lichess and Chess.com, or can be uploaded as PGN
 - Per-student statistics: results overall and by colour, with win rates
 - Rating cards for every platform and time class, with a six-month rating history
 - Dashboard: active students, most active student, activity levels and rating trends over the last 14 days
-- Frontend: login, dashboard, students list and creation, student page with ratings, results, games, PGN import and sync status
+- Frontend: login, dashboard, students list, creation and editing, student page with ratings, results, games, PGN import and sync status
 
 **Planned**
 
-- Editing students from the frontend
 - Game viewer with move-by-move navigation
 - Stockfish analysis: accuracy, mistakes and blunders, evaluation graph
 - Opening statistics

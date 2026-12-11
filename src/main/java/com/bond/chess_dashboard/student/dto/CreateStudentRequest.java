@@ -4,6 +4,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import com.bond.chess_dashboard.student.Usernames;
+
 public record CreateStudentRequest(
     @NotBlank(message = "{firstName.required}")
     @Size(max = 100, message = "{name.tooLong}")
@@ -23,4 +25,11 @@ public record CreateStudentRequest(
 
     @Size(max = 100, message = "{username.tooLong}")
     String chessComUsername
-) {}
+) {
+    public CreateStudentRequest {
+        firstName = firstName == null ? null : firstName.strip();
+        lastName = lastName == null ? null : lastName.strip();
+        lichessUsername = Usernames.normalize(lichessUsername);
+        chessComUsername = Usernames.normalize(chessComUsername);
+    }
+}

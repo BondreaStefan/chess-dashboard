@@ -3,6 +3,7 @@ package com.bond.chess_dashboard.student;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.assertj.core.api.Assertions.*;
 
@@ -211,5 +212,37 @@ class StudentServiceTest {
                 new CreateStudentRequest("Ion", "Popescu", "ion@example.com", null, null), COACH);
 
         verify(eventPublisher, never()).publishEvent(any());
+    }
+
+    @Test
+    void updateWithBlankUsernameForMissingAccountDoesNotTriggerSync() {
+        Student student = studentWithAccounts("VipStef", null);
+        when(studentRepository.findByIdAndCoachId(1L, COACH.id())).thenReturn(Optional.of(student));
+
+        var request = new UpdateStudentRequest("Andrei", "Pop", "VipStef", "");
+
+        StudentResponse response = studentService.updateStudent(1L, request, COACH);
+
+        assertThat(response.firstName()).isEqualTo("Andrei");
+        assertThat(student.getChessComUsername()).isNull();
+        verify(studentRepository, never()).existsByLichessUsername(any());
+        verify(studentRepository, never()).existsByChessComUsername(any());
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void updateWithPaddedUnchangedUsernamesDoesNotTriggerSync() {
+        Student student = studentWithAccounts("VipStef", "stef");
+        when(studentRepository.findByIdAndCoachId(1L, COACH.id())).thenReturn(Optional.of(student));
+
+        var request = new UpdateStudentRequest("Andrei", "Pop", "  VipStef ", " stef\t");
+
+        studentService.updateStudent(1L, request, COACH);
+
+        assertThat(student.getLichessUsername()).isEqualTo("VipStef");
+        assertThat(student.getChessComUsername()).isEqualTo("stef");
+        verify(studentRepository, never()).existsByLichessUsername(any());
+        verify(studentRepository, never()).existsByChessComUsername(any());
+        verifyNoInteractions(eventPublisher);
     }
 }
