@@ -1,11 +1,17 @@
+import { useState } from "react" 
+import EditStudentForm from "./EditStudentForm"
 
 export default function ProfileHeader({ student }) {
+
+  const [isEditing, setIsEditing] = useState(false)
+
   return (
     <div>
       <h1>{student.firstName} {student.lastName}</h1>
       <p>Email: {student.email}</p>
-      <p>
-        {student.lichessUsername && (
+
+      {student.lichessUsername && (
+        <p>
           <a
             href={`https://lichess.org/@/${student.lichessUsername}`}
             target="_blank"
@@ -13,10 +19,11 @@ export default function ProfileHeader({ student }) {
           >
             Lichess: {student.lichessUsername}
           </a>
-        )}
-      </p>
-      <p>
-        {student.chessComUsername && (
+        </p>
+      )}
+
+      {student.chessComUsername && (
+        <p>
           <a
             href={`https://www.chess.com/member/${student.chessComUsername}`}
             target="_blank"
@@ -24,8 +31,20 @@ export default function ProfileHeader({ student }) {
           >
             Chess.com: {student.chessComUsername}
           </a>
-        )}
-      </p>
+        </p>
+      )}
+
+      {isEditing ? (
+        <EditStudentForm student={student} onClose={() => setIsEditing(false)} />
+      ) : (
+        <button
+          type="button"
+          className="button button--secondary"
+          onClick={() => setIsEditing(true)}
+        >
+          Edit student
+        </button>
+      )}
     </div>
   )
 }
