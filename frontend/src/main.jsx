@@ -7,6 +7,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { ApiError } from './api/client'
 
+import '@fontsource-variable/inter'
+import './styles/tokens.css'
 import './index.css'
 import './styles/table.css'
 import './styles/buttons.css'

@@ -1,0 +1,46 @@
+:root {
+  /* surfaces */
+  --color-bg: #e0e2db;
+  --color-surface: #f3f3f1;          /* cards, tables, panels */
+  --color-surface-raised: #ffffff;   /* secondary buttons, inputs */
+  --color-surface-sunken: #eaebe7;   /* table header */
+
+  /* borders */
+  --color-border: #d2d4cd;           /* card outlines */
+  --color-border-subtle: #dfe1da;    /* lines between table rows */
+  --color-border-strong: #c7cac3;    /* buttons, inputs, header line */
+
+  /* text */
+  --color-text: #0f4c81;
+  --color-text-muted: #346792;
+  --color-neutral: #a2a5a0;          /* draws, disabled elements */
+
+  /* accent */
+  --color-accent: #fac748;
+  --color-accent-hover: #fcd87f;
+  --color-accent-soft: #feeeca;      /* hover background */
+  --color-accent-strong: #cda33b;    /* hover border */
+  --color-on-accent: #0f4c81;        /* text on accent */
+
+  /* states */
+  --color-positive: #3b7a16;
+  --color-negative: #a3262a;
+
+  /* typography */
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+
+  /* spacing, on a 4px scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+}

@@ -1,4 +1,3 @@
-import './App.css'
 import LoginPage from './auth/LoginPage'
 import { Navigate, Routes, Route } from 'react-router'
 import DashboardPage from './dashboard/DashboardPage'
