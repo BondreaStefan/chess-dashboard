@@ -1,0 +1,47 @@
+.sync-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--color-border-subtle);
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.sync-panel__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sync-panel__dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-neutral);
+}
+
+.sync-panel__dot--ok {
+  background: var(--color-positive);
+}
+
+.sync-panel__dot--running {
+  background: var(--color-accent-strong);
+}
+
+.sync-panel__dot--failed {
+  background: var(--color-negative);
+}
+
+.sync-panel__button {
+  margin-left: auto;
+}
+
+/* takes a full row below the statuses */
+.sync-panel__error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-negative);
+}

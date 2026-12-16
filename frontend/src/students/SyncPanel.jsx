@@ -1,3 +1,5 @@
+import './SyncPanel.css'
+
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiFetch } from "../api/client"
 import { useEffect, useRef } from 'react'
@@ -44,24 +46,28 @@ export default function SyncPanel({ student }) {
   }
 
   return (
-    <section>
+    <div className="sync-panel">
       {configured.map((platform) => {
         const status = statuses.find((s) => s.platform === platform.key)
         return (
-          <div key={platform.key}>
-            <strong>{PLATFORM_LABELS[platform.key]}</strong> · {describeStatus(status)}
-          </div>
+          <span key={platform.key} className="sync-panel__status">
+            <span className={`sync-panel__dot sync-panel__dot--${statusTone(status)}`} aria-hidden="true" />
+            {PLATFORM_LABELS[platform.key]} · {describeStatus(status)}
+          </span>
         )
       })}
+
       <button
         type="button"
-        className="button button--secondary button--small"
+        className="button button--secondary button--small sync-panel__button"
         onClick={() => sync.mutate()}
-        disabled={isRunning || sync.isPending}>
+        disabled={isRunning || sync.isPending}
+      >
         {isRunning ? 'Syncing...' : 'Sync now'}
       </button>
-      {sync.isError && <p>{sync.error.message}</p>}
-    </section>
+
+      {sync.isError && <p className="sync-panel__error">{sync.error.message}</p>}
+    </div>
   )
 }
 
@@ -86,4 +92,11 @@ function timeAgo(isoDate) {
     return relative.format(hours, 'hour')
 
   return relative.format(Math.round(hours / 24), 'day')
+}
+
+function statusTone(status) {
+  if (!status) return 'idle'
+  if (status.status === 'RUNNING') return 'running'
+  if (status.status === 'FAILED') return 'failed'
+  return 'ok'
 }

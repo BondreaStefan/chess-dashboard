@@ -1,0 +1,52 @@
+/* the card's own sections handle the spacing */
+.profile-header {
+  padding: 0;
+}
+
+.profile-header__main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.profile-header__edit {
+  padding: var(--space-5);
+}
+
+.profile-header__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.profile-header__name {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.profile-header__email {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.profile-header__accounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin-top: var(--space-1);
+}
+
+.profile-header__account {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.profile-header__account span {
+  color: var(--color-text-muted);
+}
