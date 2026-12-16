@@ -10,6 +10,7 @@ import { ApiError } from './api/client'
 import '@fontsource-variable/inter'
 import './styles/tokens.css'
 import './index.css'
+import './styles/card.css'
 import './styles/table.css'
 import './styles/buttons.css'
 
