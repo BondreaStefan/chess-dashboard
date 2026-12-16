@@ -47,7 +47,7 @@ export default function LoginPage() {
           required
           onChange={(e) => setPassword(e.target.value)}
         />
-        <button type="submit" disabled={loading}>
+        <button type="submit" className="button button--primary" disabled={loading}>
           {loading ? 'Logging in..' : 'Login'}
         </button>
         {error && <p>{error}</p>}

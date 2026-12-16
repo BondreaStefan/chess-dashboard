@@ -12,7 +12,7 @@ export default function SyncPanel({ student }) {
 
   const studentId = student.id
   const queryClient = useQueryClient()
-  
+
   const { data: statuses = [] } = useQuery({
     queryKey: ['sync', studentId],
     queryFn: () => apiFetch(`/students/${studentId}/sync`),
@@ -53,7 +53,11 @@ export default function SyncPanel({ student }) {
           </div>
         )
       })}
-      <button onClick={() => sync.mutate()} disabled={isRunning || sync.isPending}>
+      <button
+        type="button"
+        className="button button--secondary button--small"
+        onClick={() => sync.mutate()}
+        disabled={isRunning || sync.isPending}>
         {isRunning ? 'Syncing...' : 'Sync now'}
       </button>
       {sync.isError && <p>{sync.error.message}</p>}
@@ -73,12 +77,12 @@ const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
 function timeAgo(isoDate) {
   const minutes = Math.round((new Date(isoDate) - Date.now()) / 60000)
 
-  if (Math.abs(minutes) < 60) 
+  if (Math.abs(minutes) < 60)
     return relative.format(minutes, 'minute')
 
   const hours = Math.round(minutes / 60)
 
-  if (Math.abs(hours) < 24) 
+  if (Math.abs(hours) < 24)
     return relative.format(hours, 'hour')
 
   return relative.format(Math.round(hours / 24), 'day')

@@ -51,11 +51,12 @@ export default function GamesList({ studentId }) {
       </table>
 
       <div>
-        <button onClick={() => setPage((p) => p - 1)} disabled={page === 0}>
+        <button className="button button--secondary button-small" onClick={() => setPage((p) => p - 1)} disabled={page === 0}>
           Previous
         </button>
         <span> Page {pageInfo.number + 1} of {pageInfo.totalPages} </span>
         <button
+          className="button button--secondary button-small"
           onClick={() => setPage((p) => p + 1)}
           disabled={isPlaceholderData || page + 1 >= pageInfo.totalPages}
         >

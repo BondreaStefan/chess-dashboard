@@ -35,7 +35,7 @@ export default function ImportGames({ studentId }) {
   }
 
   if (!isOpen) {
-    return <button onClick={() => setIsOpen(true)}>Import games</button>
+    return <button type="button" className="button button--primary" onClick={() => setIsOpen(true)}>Import games</button>
   }
 
   return (
@@ -50,10 +50,10 @@ export default function ImportGames({ studentId }) {
       />
 
       <div>
-        <button type="button" onClick={close} disabled={mutation.isPending}>
+        <button type="button" className="button button--secondary" onClick={close} disabled={mutation.isPending}>
           Close
         </button>
-        <button type="submit" disabled={!file || mutation.isPending}>
+        <button type="submit" className="button button--primary" disabled={!file || mutation.isPending}>
           {mutation.isPending ? 'Importing...' : 'Import'}
         </button>
       </div>

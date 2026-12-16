@@ -16,7 +16,7 @@ export function Header() {
 
       <div className="app-header__user">
         <span>{user.email}</span>
-        <button onClick={logout}>Logout</button>
+        <button type="button" className="button button--ghost" onClick={logout}>Logout</button>
       </div>
     </header>
   )
