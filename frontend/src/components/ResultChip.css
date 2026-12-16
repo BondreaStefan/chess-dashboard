@@ -1,0 +1,21 @@
+.result-chip {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.result-chip--win {
+  color: var(--color-positive);
+}
+
+.result-chip--loss {
+  color: var(--color-negative);
+}
+
+.result-chip--draw {
+  border-color: var(--color-neutral);
+  color: var(--color-text);
+}

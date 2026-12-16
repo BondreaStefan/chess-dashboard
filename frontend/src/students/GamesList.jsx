@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { apiFetch } from '../api/client'
+import ResultChip from '../components/ResultChip'
 
 const PAGE_SIZE = 20
 
@@ -25,30 +26,32 @@ export default function GamesList({ studentId }) {
   return (
     <section>
       <h2>Games</h2>
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Opponent</th>
-            <th>Color</th>
-            <th>Result</th>
-            <th>Type</th>
-            <th>Moves</th>
-          </tr>
-        </thead>
-        <tbody>
-          {games.map((game) => (
-            <tr key={game.id}>
-              <td>{game.playedAt ? new Date(game.playedAt).toLocaleDateString() : '—'}</td>
-              <td>{game.opponentName ?? '—'}</td>
-              <td>{game.studentColor}</td>
-              <td>{game.studentResult}</td>
-              <td>{game.timeClass}</td>
-              <td>{game.moveCount}</td>
+      <div className="table-card">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Opponent</th>
+              <th>Color</th>
+              <th>Result</th>
+              <th>Type</th>
+              <th>Moves</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {games.map((game) => (
+              <tr key={game.id}>
+                <td>{game.playedAt ? new Date(game.playedAt).toLocaleDateString() : '—'}</td>
+                <td>{game.opponentName ?? '—'}</td>
+                <td>{game.studentColor}</td>
+                <td><ResultChip result={game.studentResult} /></td>
+                <td>{game.timeClass}</td>
+                <td>{game.moveCount}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div>
         <button className="button button--secondary button--small" onClick={() => setPage((p) => p - 1)} disabled={page === 0}>
