@@ -1,10 +1,11 @@
+import './ImportGames.css'
+
 import { useState } from "react"
 import { useQueryClient, useMutation } from "@tanstack/react-query"
 import { apiFetch } from "../api/client"
 
 export default function ImportGames({ studentId }) {
 
-  const [isOpen, setIsOpen] = useState(false)
   const [file, setFile] = useState(null)
   const queryClient = useQueryClient()
 
@@ -23,50 +24,39 @@ export default function ImportGames({ studentId }) {
     },
   })
 
-  function close() {
-    setIsOpen(false)
-    setFile(null)
-    mutation.reset()
-  }
-
   function handleSubmit(e) {
     e.preventDefault()
     mutation.mutate(file)
   }
 
-  if (!isOpen) {
-    return <button type="button" className="button button--primary" onClick={() => setIsOpen(true)}>Import games</button>
-  }
-
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>Import games</h2>
-      <p>Upload a PGN file exported from Lichess or Chess.com. Games in which this student didn't play are skipped.</p>
+    <form className="card import-games" onSubmit={handleSubmit}>
+      <p className="import-games__hint">
+        Upload a PGN file exported from Lichess or Chess.com. Games in which this student didn't play are skipped.
+      </p>
 
-      <input
-        type="file"
-        accept=".pgn"
-        onChange={(e) => setFile(e.target.files[0] ?? null)}
-      />
+      <label className="import-games__field">
+        PGN file
+        <input type="file" accept=".pgn" onChange={(e) => setFile(e.target.files[0] ?? null)} />
+      </label>
 
       <div>
-        <button type="button" className="button button--secondary" onClick={close} disabled={mutation.isPending}>
-          Close
-        </button>
         <button type="submit" className="button button--primary" disabled={!file || mutation.isPending}>
-          {mutation.isPending ? 'Importing...' : 'Import'}
+          {mutation.isPending ? 'Importing...' : 'Import games'}
         </button>
       </div>
 
       {mutation.isSuccess && (
-        <p>
+        <p className="import-games__message">
           Imported {mutation.data.imported} {mutation.data.imported === 1 ? 'game' : 'games'}
           {mutation.data.duplicates > 0 && `, ${mutation.data.duplicates} already imported`}
           {mutation.data.skipped > 0 && `, skipped ${mutation.data.skipped} not played by this student`}.
         </p>
       )}
 
-      {mutation.isError && <p>{mutation.error.message}</p>}
+      {mutation.isError && (
+        <p className="import-games__message import-games__message--error">{mutation.error.message}</p>
+      )}
     </form>
   )
 }

@@ -25,7 +25,6 @@ export default function GamesList({ studentId }) {
 
   return (
     <section>
-      <h2>Games</h2>
       <div className="table-card">
         <table className="data-table">
           <thead>

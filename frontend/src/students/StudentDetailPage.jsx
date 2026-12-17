@@ -9,6 +9,7 @@ import ProfileHeader from "./ProfileHeader"
 import GamesList from "./GamesList"
 import ImportGames from "./ImportGames"
 import RatingCards from "./RatingCards"
+import Tabs from '../components/Tabs'
 
 export default function StudentDetailPage() {
 
@@ -36,12 +37,16 @@ export default function StudentDetailPage() {
 
   return (
     <div className="student-page">
-      <Link to="/students">← All students</Link>
+      <Link to="/students" className="back-link">← All students</Link>
       <ProfileHeader student={data} />
-      <StudentStats studentId={studentId} />
       <RatingCards studentId={studentId} />
-      <ImportGames studentId={studentId} />
-      <GamesList studentId={studentId} />
+      <Tabs
+        tabs={[
+          { id: 'games', label: 'Games', content: <GamesList studentId={studentId} /> },
+          { id: 'stats', label: 'Statistics', content: <StudentStats studentId={studentId} /> },
+          { id: 'import', label: 'Import', content: <ImportGames studentId={studentId} /> },
+        ]}
+      />
     </div>
   )
 }
