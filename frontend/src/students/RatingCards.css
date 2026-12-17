@@ -1,5 +1,7 @@
 .rating-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  /* every row as tall as the tallest card, so cards always match */
+  grid-auto-rows: 1fr;
+  gap: var(--space-3);
 }

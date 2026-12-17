@@ -1,43 +1,59 @@
 .rating-card {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px 20px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 14px var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
 }
 
+/* no recent games: drawn as set aside, with a dashed outline and no fill */
 .rating-card--stale {
-  opacity: 0.55;
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--color-border-strong);
 }
 
-.rating-card__header {
+.rating-card__info {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.rating-card__label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #6b7280;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.rating-card__label,
+.rating-card__meta {
+  color: var(--color-text-muted);
+  font-size: 12px;
 }
 
-.rating-card__games {
-  font-size: 13px;
-  color: #9ca3af;
+.rating-card__meta {
+  font-size: 11px;
 }
 
 .rating-card__rating {
-  font-size: 32px;
-  font-weight: 700;
-  color: #111827;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.rating-card__last-played {
+.rating-card--stale .rating-card__rating {
+  color: var(--color-text-muted);
+}
+
+.rating-card__change {
+  margin-left: 6px;
+  color: var(--color-text-muted);
   font-size: 12px;
-  color: #6b7280;
+  font-weight: 600;
+}
+
+.rating-card__change--up {
+  color: var(--color-positive);
+}
+
+.rating-card__change--down {
+  color: var(--color-negative);
 }

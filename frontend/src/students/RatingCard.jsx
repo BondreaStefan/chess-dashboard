@@ -1,6 +1,7 @@
+import './RatingCard.css'
+
 import RatingChart from '../components/RatingChart'
 import { PLATFORM_LABELS, TIME_CLASS_LABELS } from '../labels'
-import './RatingCard.css'
 
 const STALE_AFTER_MS = 183 * 24 * 60 * 60 * 1000
 
@@ -10,27 +11,45 @@ export default function RatingCard({ category }) {
   // eslint-disable-next-line react-hooks/purity -- staleness only needs day-level accuracy
   const isStale = Date.now() - new Date(lastPlayedAt).getTime() > STALE_AFTER_MS
 
+  // change over the 6-month window: current rating minus the first one in it
+  const change = history.length >= 2 ? current - history[0].rating : null
+
   return (
     <div className={`rating-card${isStale ? ' rating-card--stale' : ''}`}>
-      <div className="rating-card__header">
+      <div className="rating-card__info">
         <span className="rating-card__label">
           {PLATFORM_LABELS[platform]} · {TIME_CLASS_LABELS[timeClass]}
         </span>
-        <span className="rating-card__games">
-          {games} {games === 1 ? 'game' : 'games'}
+
+        <span className="rating-card__rating">
+          {current}
+          {!isStale && change !== null && <RatingChange change={change} />}
+        </span>
+
+        <span className="rating-card__meta">
+          {isStale
+            ? `Last played ${formatMonthYear(lastPlayedAt)}`
+            : `${games} ${games === 1 ? 'game' : 'games'} in 6 months`}
         </span>
       </div>
 
-      <span className="rating-card__rating">{current}</span>
-
-      <RatingChart history={history} trend="STABLE" width={260} height={80} />
-
-      {isStale && (
-        <span className="rating-card__last-played">
-          Last played {formatMonthYear(lastPlayedAt)}
-        </span>
-      )}
+      <RatingChart history={history} trend="STABLE" width={80} height={36} />
     </div>
+  )
+}
+
+function RatingChange({ change }) {
+  if (change === 0) {
+    return <span className="rating-card__change">±0</span>
+  }
+
+  const direction = change > 0 ? 'up' : 'down'
+  const arrow = change > 0 ? '▲' : '▼'
+
+  return (
+    <span className={`rating-card__change rating-card__change--${direction}`}>
+      {arrow} {Math.abs(change)}
+    </span>
   )
 }
 

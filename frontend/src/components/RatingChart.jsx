@@ -7,7 +7,7 @@ const TREND_COLORS = {
   STABLE: '#6b7280',
 }
 
-export default function RatingChart({ history, trend }) {
+export default function RatingChart({ history, trend, width = 140, height = 40 }) {
   if (history.length < 2) {
     return <span className="rating-chart__empty">Not enough games</span>
   }
@@ -16,7 +16,7 @@ export default function RatingChart({ history, trend }) {
   const gradientId = `rating-gradient-${trend}`
 
   return (
-    <AreaChart width={140} height={40} data={history}>
+    <AreaChart width={width} height={height} data={history}>
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={color} stopOpacity={0.8} />

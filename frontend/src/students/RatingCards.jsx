@@ -1,7 +1,8 @@
+import './RatingCards.css'
+
 import { useQuery } from "@tanstack/react-query"
 import { apiFetch } from "../api/client"
 import RatingCard from "./RatingCard"
-import './RatingCards.css'
 
 export default function RatingCards({ studentId }) {
 
@@ -18,13 +19,10 @@ export default function RatingCards({ studentId }) {
   }
 
   return (
-    <section>
-      <h2>Ratings</h2>
       <div className="rating-cards">
         {data.map((category) => (
           <RatingCard key={`${category.platform}-${category.timeClass}`} category={category} />
         ))}
       </div>
-    </section>
   )
 }
